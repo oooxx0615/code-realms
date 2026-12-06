@@ -754,6 +754,17 @@ function submitAssign(){
   document.querySelectorAll('#assignWrap .abox').forEach(b=>b.onclick=null);
   simpleFeedback(l, ok, r, ok? '' : detail);
 }
+const BUDDY_WRONG = {
+  bugHunt:'先定位再动手：把出错那行圈出来，问一句「谁会受影响」。',
+  architecture:'先画边界再谈方案：这条路径上谁负责、失败谁兜底。',
+  aiReview:'先看它有没有替你决定你没授权的事。',
+  refactor:'先确认行为没变，再谈结构好不好看。',
+  incident:'先看用户有没有受损，资源指标排在后面。',
+  order:'拼图先找第一块：哪一步是「不得不先做」的？',
+  assign:'归类先问标准：换个别的例子，这条理由还成立吗？',
+  story:'每一幕都在付代价，想清楚你愿意付哪一个。'
+};
+function buddyWrongHint(l){ return BUDDY_WRONG[l && l.type] || '别急，我陪你再看一遍解析。'; }
 function recordResult(l, isRight){
   const prev = levelState(l.id) || {score:0, stars:0, done:false, tries:0};
   const rookie = S.mode==='rookie';
@@ -772,7 +783,7 @@ function recordResult(l, isRight){
   const hs=document.getElementById('hud-score'); if(hs) hs.textContent=S.totalScore;
   const hd=document.getElementById('hud-done'); if(hd) hd.textContent=S.done;
   const dz=document.querySelector('.debt'); if(dz && !rookie){ dz.firstElementChild.textContent='技术债 '+S.debt; const bi=dz.querySelector('.debtbar i'); if(bi) bi.style.width=S.debt+'%'; }
-  buddySay(isRight ? '这个判断对了，我记下了。' : '别急，我陪你再看一遍解析。', isRight ? 'cheer' : 'think', 8000);
+  buddySay(isRight ? '这个判断对了，我记下了。' : buddyWrongHint(l), isRight ? 'cheer' : 'think', 8000);
   return {firstTry, rookie, score, stars};
 }
 function submitOrder(){
